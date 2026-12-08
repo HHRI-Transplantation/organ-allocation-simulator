@@ -8,6 +8,70 @@ from polars.testing import assert_frame_equal
 from oasim import OrganAllocationSimulator
 
 
+def test_args_passed_to_allocate(sim):
+
+    candidates = pl.DataFrame(
+        data={
+            'PX_ID': [1],
+            'edt': [datetime.datetime(2020, 1, 1)],
+        },
+        schema={
+            'PX_ID': pl.Int32,
+            'edt': pl.Datetime,
+        },
+    )
+    sim.load_candidates(candidates, 'edt')
+    donors = pl.DataFrame(
+        data={
+            'DONOR_ID': [1],
+            'recov_dt': [
+                datetime.datetime(2021, 1, 1),
+            ],
+        },
+        schema={
+            'DONOR_ID': pl.Int32,
+            'recov_dt': pl.Datetime,
+        },
+    )
+    sim.load_donors(donors, 'recov_dt')
+    def allocate(df, n): return df.head(n)
+    sim.run(allocate, 1)
+
+
+def test_kwargs_passed_to_allocate(sim):
+
+    candidates = pl.DataFrame(
+        data={
+            'PX_ID': [1],
+            'edt': [datetime.datetime(2020, 1, 1)],
+        },
+        schema={
+            'PX_ID': pl.Int32,
+            'edt': pl.Datetime,
+        },
+    )
+    sim.load_candidates(candidates, 'edt')
+    donors = pl.DataFrame(
+        data={
+            'DONOR_ID': [1],
+            'recov_dt': [
+                datetime.datetime(2021, 1, 1),
+            ],
+        },
+        schema={
+            'DONOR_ID': pl.Int32,
+            'recov_dt': pl.Datetime,
+        },
+    )
+    sim.load_donors(donors, 'recov_dt')
+
+    def allocate(df, n=0):
+        if n == 0:
+            assert False
+        return df.head(n)
+    sim.run(allocate, n=1)
+
+
 def test_candidate_added_to_waitlist(sim):
 
     candidates = pl.DataFrame(
