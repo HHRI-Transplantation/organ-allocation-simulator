@@ -304,7 +304,7 @@ class _OrganAllocationSimulator:
             self._donor_schema,
         )
         self._process_transplants(
-            allocate(df),
+            allocate(df, *args, **kwargs),
             self._conn,
         )
         return
