@@ -9,6 +9,7 @@ from oasim.database import _create_table
 from oasim.database import _format_sql_param_set_values
 from oasim.database import _format_table_columns
 from oasim.database import _question_marks
+from oasim.database import _read_database_conn
 from oasim.database import _split_schema
 
 
@@ -123,3 +124,20 @@ def test_split_schema():
         }),
     )
     assert _split_schema(schema) == expected
+
+
+def test_read_database_conn():
+
+    conn = sqlite3.connect(':memory:')
+    c = conn.cursor()
+    c.execute('create table wat (a)')
+    c.executemany(
+        'insert into wat (a) values (?)',
+        ((i,) for i in range(10001)),
+    )
+    c.executemany(
+        'insert into wat (a) values (?)',
+        (('a',),),
+    )
+    _read_database_conn(conn, 'wat')
+    conn.close()
