@@ -188,6 +188,26 @@ def _split_schema(
     return date_schema, datetime_schema, other_schema
 
 
+def _read_database_conn(
+    conn: sqlite3.Connection,
+    table: str,
+) -> pl.DataFrame:
+
+    for infer_schema_length in (1000, 10000, None):  # pragma: no branch
+        try:
+            df = pl.read_database(
+                f'select * from {table}',
+                conn,
+                infer_schema_length=infer_schema_length,
+            )
+        except pl.exceptions.ComputeError:
+            continue
+        else:
+            break
+
+    return df
+
+
 def _get_table_conn(
     conn: sqlite3.Connection,
     schema: pl.Schema,
@@ -200,11 +220,7 @@ def _get_table_conn(
         other_schema,
     ) = _split_schema(schema)
 
-    df = pl.read_database(
-        f'select * from {table}',
-        conn,
-        infer_schema_length=1000,
-    )
+    df = _read_database_conn(conn, table)
 
     df = (
         df
